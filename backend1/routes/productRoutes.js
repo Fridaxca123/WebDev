@@ -2,10 +2,12 @@
 const express = require('express');
 const router = express.Router();
 const productController = require('../controllers/productController');
+const { authenticate, requireAdmin } = require('../middleware/auth');
+const adminOnly = [authenticate, requireAdmin]
 
-router.post('/', productController.createProduct);     // POST /products
-router.delete('/:id', productController.deleteProduct);
+router.post('/', adminOnly, productController.createProduct);     // POST /products
+router.delete('/:id', adminOnly, productController.deleteProduct);
 router.get('/', productController.getProducts);
-router.patch('/:id', productController.changeProduct);
+router.patch('/:id', adminOnly, productController.changeProduct);
 
 module.exports = router;

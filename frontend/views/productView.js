@@ -13,7 +13,7 @@ class ProductView {
         this.mode = 'register';
     }
 
-    renderProducts(products) {
+    renderProducts(products, isAdmin = false) {
         this.list.innerHTML = '';
 
         if (products.length === 0) {
@@ -24,17 +24,28 @@ class ProductView {
         products.forEach(product => {
             const card = document.createElement('div');
             card.className = 'border p-4 rounded shadow bg-white';
+            //only admins get edit/delete controls
+            const actions = isAdmin ? `
+                <div class="product-actions">
+                    <button class="btn-primary btn-sm btn-edit" data-id="${product.product_id}">Edit</button>
+                    <button class="btn-primary btn-sm btn-delete" data-id="${product.product_id}">Delete</button>
+                </div>
+            ` : '';
             card.innerHTML = `
                 <h3 class="font-bold">${product.product_name}</h3>
                 <p>Price: ${product.price}</p>
                 <p>Quantity: ${product.quantity}</p>
-                <div class="button-container">
-                    <button class="btn-primary btn-edit" data-id="${product.product_id}">Edit</button>
-                    <button class="btn-primary btn-delete" data-id="${product.product_id}">Delete</button>
-                </div>
+                ${actions}
             `;
             this.list.appendChild(card);
         });
+    }
+
+    //hides the "Register Product" button for non-admin users
+    showAdminControls(isAdmin) {
+        if (this.registerBtn) {
+            this.registerBtn.style.display = isAdmin ? '' : 'none';
+        }
     }
 
     openModal() {

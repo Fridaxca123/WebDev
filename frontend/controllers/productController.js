@@ -1,3 +1,5 @@
+import Session from '../config/session.js';
+
 class ProductController {
     constructor(view, model) {
         this.view = view;
@@ -7,16 +9,35 @@ class ProductController {
         this.view.bindDeleteProduct(this.handleDeleteProduct.bind(this));
         this.view.bindChangeProduct(this.handleEditProduct.bind(this));
 
+        //login/logout changes the role, so reload the list and the controls
+        document.addEventListener('auth:changed', () => this.loadProducts());
+
         this.loadProducts();
     }
 
+    isAdmin() {
+        return Session.get()?.user?.role === 'admin';
+    }
+
     async loadProducts() {
+        const isAdmin = this.isAdmin();
+        this.view.showAdminControls(isAdmin);
+
         try {
             const products = await this.model.getProducts();
-            this.view.renderProducts(products);
+            this.view.renderProducts(products, isAdmin);
         } catch (error) {
             this.view.showError(error.message);
         }
+    }
+
+    handleAuthError(error) {
+        //expired/invalid token: clear the session and restore the logged-out UI
+        if (error.status === 401) {
+            Session.clear();
+            document.dispatchEvent(new CustomEvent('auth:changed'));
+        }
+        this.view.showError(error.message);
     }
 
     async handleSaveProduct(mode) {
@@ -48,7 +69,7 @@ class ProductController {
             this.view.showSuccess();
             this.loadProducts();
         } catch (error) {
-            this.view.showError(error.message);
+            this.handleAuthError(error);
         }
     }
 
@@ -57,7 +78,7 @@ class ProductController {
             await this.model.deleteProduct(Number(productId));
             this.loadProducts();
         } catch (error) {
-            this.view.showError(error.message);
+            this.handleAuthError(error);
         }
     }
 

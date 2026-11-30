@@ -1,8 +1,11 @@
 import Header from './components/header.js';
 import Footer from './components/footer.js';
 import ProductView from './views/productView.js';
+import LoginView from './views/loginView.js';
 import ProductModel from './models/productModel.js';
+import UserModel from './models/userModel.js';
 import ProductController from './controllers/productController.js';
+import LoginController from './controllers/loginController.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const header = new Header();
@@ -10,6 +13,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const footer = new Footer();
     footer.render('footer');
+
+    //login modal + header state
+    const loginView = new LoginView();
+    new LoginController(loginView, new UserModel());
 
     const view = new ProductView();
     const model = new ProductModel();

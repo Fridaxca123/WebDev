@@ -37,6 +37,7 @@ class Header {
                             <path d="M16 10a4 4 0 0 1-8 0"></path>
                         </svg>
                     </button>
+                    <div id="auth-area" class="flex items-center gap-3"></div>
                 </div>
             </nav>
         `;
