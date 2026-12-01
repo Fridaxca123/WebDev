@@ -1,4 +1,14 @@
-const { run, get } = require('../config/db');
+const { run, get, all } = require('../config/db');
+
+//older databases may not have the role column yet (normally added when the server starts)
+async function ensureRoleColumn() {
+    const columns = await all('PRAGMA table_info(users)');
+    if (!columns.some((column) => column.name === 'role')) {
+        await run(`ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'client'
+                   CHECK (role IN ('client','admin'))`);
+        console.log('Added missing role column (existing users set to client)');
+    }
+}
 
 // Usage: npm run set-role -- email@example.com admin
 async function setRole() {
@@ -12,6 +22,8 @@ async function setRole() {
         console.error('Role must be either "client" or "admin".');
         process.exit(1);
     }
+
+    await ensureRoleColumn();
 
     const user = await get('SELECT id FROM users WHERE email = ?', [email.trim().toLowerCase()]);
     if (!user) {

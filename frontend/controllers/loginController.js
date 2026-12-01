@@ -16,9 +16,11 @@ class LoginController {
 
     restoreSession() {
         const session = Session.get();
-        if (session?.user) {
+        //sessions created before roles existed have no role: force a fresh login
+        if (session?.user?.role) {
             this.view.renderLoggedIn(session.user);
         } else {
+            Session.clear();
             this.view.renderLoggedOut();
         }
     }
