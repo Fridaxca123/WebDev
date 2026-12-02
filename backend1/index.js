@@ -6,6 +6,7 @@ const path = require('path');
 const { exec, all, run } = require('./config/db');
 const userRoutes = require('./routes/userRoutes');
 const productRoutes = require('./routes/productRoutes');
+const chatRoutes = require('./routes/chatBotRoutes');
 
 //fail fast if the token secret is missing (needed by /user/login)
 if (!process.env.JWT_SECRET) {
@@ -20,6 +21,7 @@ app.use(express.json());
 
 app.use('/user', userRoutes);
 app.use('/products', productRoutes);
+app.use('/chat', chatRoutes);
 
 app.get('/', (req, res) => {
     res.json({ mensaje: 'API funcionando correctamente' });

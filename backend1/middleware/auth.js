@@ -24,4 +24,10 @@ const requireAdmin = (req, res, next) => {
     next();
 };
 
-module.exports = { authenticate, requireAdmin };
+const requireClient = (req, res, next) => {
+    if (req.user?.role !== 'client') {
+        return res.status(403).json({ error: 'Client access required' });
+    }
+    next();
+};
+module.exports = { authenticate, requireAdmin, requireClient };
