@@ -2,7 +2,7 @@ const { run, get, all } = require('../config/db.js');
 
 const createProduct = async (product_name, price, quantity) => {
     const result = await run(
-        'INSERT INTO products (product_name, price, quantity) VALUES (?, ?, ?)',
+        'INSERT INTO products (product_name, price, quantity) VALUES (?, ?, 1)',
         [product_name, price, quantity]
     );
     return get('SELECT * FROM products WHERE product_id = ?', [result.lastID]);

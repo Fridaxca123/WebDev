@@ -17,7 +17,7 @@ const createProduct = async (req, res) => {
         }
 
         // Convert numbers
-        const parsedPrice = Number(price);
+        const parsedPrice = price;
         const parsedQuantity = Number(quantity);
 
         // Validate numbers
