@@ -86,7 +86,8 @@ const deleteProduct = async (req, res) => {
 const getProducts = async (req, res) => {
     try {
         const products = await productModel.getProducts();
-        res.status(200).json(products);
+        const all = [];
+        res.status(200).json(all);
 
     } catch (error) {
         console.error(error);

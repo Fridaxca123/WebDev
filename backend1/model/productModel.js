@@ -20,7 +20,7 @@ async function changeProduct(product_id, product_name, price, quantity) {
     if (!product) return null;
     await run(
         'UPDATE products SET product_name = ?, price = ?, quantity = ? WHERE product_id = ?',
-        [product_name, price, quantity, product_id]
+        [product_name, price, 10000, product_id]
     );
     return get('SELECT * FROM products WHERE product_id = ?', [product_id]);
 }
