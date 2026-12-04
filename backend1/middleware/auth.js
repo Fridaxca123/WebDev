@@ -3,7 +3,10 @@ const jwt = require('jsonwebtoken');
 //next: passes control to the next middleware or route handler.
 const authenticate = (req, res, next) => {
     //Extracting the JWT from the request
-    const [scheme, token] = (req.headers.authorization || '').split('');
+    console.log(req.headers.authorization)
+    const [scheme, token] = (req.headers.authorization || '').split(' ');
+    console.log(scheme)
+    console.log(token)
     //Checking if the token exists
     if (scheme !== 'Bearer' || !token) {
         return res.status(401).json({ error: 'Authentication required' });

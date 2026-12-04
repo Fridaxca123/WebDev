@@ -2,7 +2,7 @@ const { run, get, all } = require('../config/db.js');
 
 const createProduct = async (product_name, price, quantity) => {
     const result = await run(
-        'INSERT INTO products (product_name, price, quantity) VALUES (?, ?, 1)',
+        'INSERT INTO products (product_name, price, quantity) VALUES (?, ?, ?)',
         [product_name, price, quantity]
     );
     return get('SELECT * FROM products WHERE product_id = ?', [result.lastID]);
@@ -20,7 +20,7 @@ async function changeProduct(product_id, product_name, price, quantity) {
     if (!product) return null;
     await run(
         'UPDATE products SET product_name = ?, price = ?, quantity = ? WHERE product_id = ?',
-        [product_name, price, 10000, product_id]
+        [product_name, price, quantity, product_id]
     );
     return get('SELECT * FROM products WHERE product_id = ?', [product_id]);
 }
