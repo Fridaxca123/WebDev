@@ -1,5 +1,7 @@
-
+const fs = require('fs');
+const path = require('path');
 const productModel = require('../model/productModel');
+
 
 const createProduct = async (req, res) => {
     try {
@@ -16,6 +18,13 @@ const createProduct = async (req, res) => {
             });
         }
 
+        // An image is required when creating a product
+        if (!req.file.path) {
+            return res.status(400).json({
+                error: 'Product image is required'
+            });
+        }
+
         // Convert numbers
         const parsedPrice = Number(price);
         const parsedQuantity = Number(quantity);
@@ -25,6 +34,7 @@ const createProduct = async (req, res) => {
             !Number.isFinite(parsedPrice) || parsedPrice < 0 ||
             !Number.isInteger(parsedQuantity) || parsedQuantity < 0
         ) {
+            removeUploadedFile(req.file);
             return res.status(400).json({
                 error: 'Invalid price or quantity'
             });
@@ -33,12 +43,15 @@ const createProduct = async (req, res) => {
         const newProduct = await productModel.createProduct(
             product_name.trim(),
             parsedPrice,
-            parsedQuantity
+            parsedQuantity,
+            req.file.path
         );
 
         return res.status(201).json(newProduct);
 
+
     } catch (error) {
+        removeUploadedFile(req.file.path);
         console.error('createProduct error:', error.message);
 
         return res.status(500).json({
@@ -66,6 +79,8 @@ const deleteProduct = async (req, res) => {
                 error: 'Product not found'
             });
         }
+
+        removeImage(deletedProduct.image_url);
 
         // Send response
         return res.status(200).json({
@@ -104,21 +119,59 @@ const changeProduct = async (req, res) => {
 
         // Validate ID
         if (!Number.isInteger(productId) || productId <= 0) {
+            removeUploadedFile(req.file);
             return res.status(400).json({
                 error: 'Invalid product ID'
             });
         }
 
-        // Call model
-        const changeProduct = await productModel.changeProduct(
-            productId, product_name, price, quantity
-        );
+        // Validate required fields
+        if (
+            !product_name?.trim() ||
+            price === undefined || price === null || price === '' ||
+            quantity === undefined || quantity === null || quantity === ''
+        ) {
+            removeUploadedFile(req.file);
+            return res.status(400).json({
+                error: 'All the fields are required'
+            });
+        }
 
-        // Check if product exists
-        if (!changeProduct) {
+        const parsedPrice = Number(price);
+        const parsedQuantity = Number(quantity);
+
+        if (
+            !Number.isFinite(parsedPrice) || parsedPrice < 0 ||
+            !Number.isInteger(parsedQuantity) || parsedQuantity < 0
+        ) {
+            removeUploadedFile(req.file);
+            return res.status(400).json({
+                error: 'Invalid price or quantity'
+            });
+        }
+
+        // Keep the current image when no new file was uploaded
+        const existing = await productModel.getProduct(productId);
+
+        if (!existing) {
+            removeUploadedFile(req.file);
             return res.status(404).json({
                 error: 'Product not found'
             });
+        }
+
+        // Call model
+        const changeProduct = await productModel.changeProduct(
+            productId,
+            product_name.trim(),
+            parsedPrice,
+            parsedQuantity,
+            req.file ? imagePath(req.file) : undefined
+        );
+
+        // Replace the old image only after the update succeeded
+        if (req.file && existing.image_url) {
+            removeImage(existing.image_url);
         }
 
         // Send response
@@ -129,6 +182,7 @@ const changeProduct = async (req, res) => {
 
 
     } catch (error) {
+        removeUploadedFile(req.file);
         console.error('changeProduct error:', error);
 
         return res.status(500).json({

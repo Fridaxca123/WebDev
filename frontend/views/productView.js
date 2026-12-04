@@ -1,3 +1,5 @@
+import API_URL from '../config/api.js';
+
 class ProductView {
     constructor() {
         this.list = document.getElementById('products-list');
@@ -9,8 +11,27 @@ class ProductView {
         this.modalTitle = document.getElementById('product-modal-title');
         this.modalSubmit = document.getElementById('product-modal-submit');
         this.productIdInput = document.getElementById('product-id');
+        this.imageInput = document.getElementById('product-image');
+        this.imagePreview = document.getElementById('product-image-preview');
 
+        this.previewObjectUrl = null;
         this.mode = 'register';
+    }
+
+    escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+        }[char]));
+    }
+
+    //turn the stored relative path into a URL the browser can load
+    imageSrc(image_url) {
+        if (!image_url) return 'images/products.jpg';
+        return /^https?:\/\//.test(image_url) ? image_url : `${API_URL}${image_url}`;
     }
 
     renderProducts(products, isAdmin = false) {
@@ -24,6 +45,16 @@ class ProductView {
         products.forEach(product => {
             const card = document.createElement('div');
             card.className = 'border p-4 rounded shadow bg-white';
+            //keep the raw values as data attributes so edit doesn't have to parse the DOM
+            card.dataset.id = product.product_id;
+            card.dataset.name = product.product_name;
+            card.dataset.price = product.price;
+            card.dataset.quantity = product.quantity;
+            card.dataset.imageUrl = product.image_url || '';
+
+            const name = this.escapeHtml(product.product_name);
+            const image = this.escapeHtml(this.imageSrc(product.image_url));
+
             //only admins get edit/delete controls
             const actions = isAdmin ? `
                 <div class="product-actions">
@@ -31,11 +62,15 @@ class ProductView {
                     <button class="btn-primary btn-sm btn-delete" data-id="${product.product_id}">Delete</button>
                 </div>
             ` : '';
+
             card.innerHTML = `
-                <h3 class="font-bold">${product.product_name}</h3>
+                <img class="product-card-img" src="http://localhost:3000/${product.image_url}" alt="${name}">
+                <h3 class="font-bold">${name}</h3>
                 <p>Price: ${product.price}</p>
                 <p>Quantity: ${product.quantity}</p>
+                <p> Image: 
                 ${actions}
+                
             `;
             this.list.appendChild(card);
         });
@@ -56,9 +91,30 @@ class ProductView {
         this.modal.style.display = 'none';
     }
 
+    revokePreview() {
+        if (this.previewObjectUrl) {
+            URL.revokeObjectURL(this.previewObjectUrl);
+            this.previewObjectUrl = null;
+        }
+    }
+
+    showPreview(src) {
+        if (!this.imagePreview) return;
+        this.imagePreview.src = src;
+        this.imagePreview.style.display = 'block';
+    }
+
+    hidePreview() {
+        this.revokePreview();
+        if (!this.imagePreview) return;
+        this.imagePreview.removeAttribute('src');
+        this.imagePreview.style.display = 'none';
+    }
+
     clearForm() {
         this.form.reset();
         this.productIdInput.value = '';
+        this.hidePreview();
     }
 
     openModalForRegister() {
@@ -75,6 +131,14 @@ class ProductView {
         document.getElementById('product-price').value = product.price;
         document.getElementById('product-quantity').value = product.quantity;
         this.productIdInput.value = product.product_id;
+
+        //show the current image until the admin picks a new one
+        if (product.image_url) {
+            this.showPreview(this.imageSrc(product.image_url));
+        } else {
+            this.hidePreview();
+        }
+
         this.modalTitle.textContent = 'Edit Product';
         this.modalSubmit.textContent = 'Save Changes';
         this.openModal();
@@ -86,6 +150,7 @@ class ProductView {
             product_name: document.getElementById('product-name').value,
             price: document.getElementById('product-price').value,
             quantity: document.getElementById('product-quantity').value,
+            image: this.imageInput?.files?.[0] || null,
         };
     }
 
@@ -96,6 +161,18 @@ class ProductView {
             if (event.target === this.modal) {
                 this.closeModal();
             }
+        });
+
+        //live preview of the selected file
+        this.imageInput?.addEventListener('change', () => {
+            const file = this.imageInput.files?.[0];
+            if (!file) {
+                this.hidePreview();
+                return;
+            }
+            this.revokePreview();
+            this.previewObjectUrl = URL.createObjectURL(file);
+            this.showPreview(this.previewObjectUrl);
         });
 
         this.form.addEventListener('submit', (event) => {
@@ -117,13 +194,13 @@ class ProductView {
     bindChangeProduct(handler) {
         this.list.addEventListener('click', (event) => {
             if (event.target.classList.contains('btn-edit')) {
-                const productId = event.target.getAttribute('data-id');
                 const productCard = event.target.closest('.border');
                 const product = {
-                    product_id: productId,
-                    product_name: productCard.querySelector('h3').textContent,
-                    price: productCard.querySelector('p:nth-of-type(1)').textContent.replace('Price: ', ''),
-                    quantity: productCard.querySelector('p:nth-of-type(2)').textContent.replace('Quantity: ', ''),
+                    product_id: productCard.dataset.id,
+                    product_name: productCard.dataset.name,
+                    price: productCard.dataset.price,
+                    quantity: productCard.dataset.quantity,
+                    image_url: productCard.dataset.imageUrl,
                 };
                 handler(product);
             }

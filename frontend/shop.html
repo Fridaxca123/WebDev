@@ -61,7 +61,7 @@
         <div class="modal-content">
             <span id="close-product-modal" class="close">&times;</span>
             <h2 id="product-modal-title">Register Product</h2>
-            <form id="product-form">
+            <form id="product-form" enctype="multipart/form-data">
                 <input type="hidden" id="product-id" name="product_id">
 
                 <label for="product-name">Name</label>
@@ -72,6 +72,11 @@
 
                 <label for="product-quantity">Quantity</label>
                 <input type="number" id="product-quantity" name="quantity" min="0" required>
+
+                <label for="product-image">Image</label>
+                <input type="file" id="product-image" name="image" accept="image/png,image/jpeg,image/webp">
+                <p class="image-hint">JPEG, PNG or WebP · max 5MB</p>
+                <img id="product-image-preview" class="product-image-preview" alt="Selected product image">
 
                 <button type="submit" id="product-modal-submit">Register Product</button>
             </form>

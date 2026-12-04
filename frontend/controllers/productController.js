@@ -41,10 +41,16 @@ class ProductController {
     }
 
     async handleSaveProduct(mode) {
-        const { product_id, product_name, price, quantity } = this.view.getFormData();
+        const { product_id, product_name, price, quantity, image } = this.view.getFormData();
 
-        if (!product_name.trim() || !price || !quantity) {
+        if (!product_name.trim() || price === '' || quantity === '') {
             this.view.showError('All fields are required');
+            return;
+        }
+
+        //the backend requires an image when registering a new product
+        if (mode !== 'edit' && !image) {
+            this.view.showError('Product image is required');
             return;
         }
 
@@ -62,9 +68,9 @@ class ProductController {
                     product_name: product_name.trim(),
                     price: parsedPrice,
                     quantity: parsedQuantity,
-                });
+                }, image);
             } else {
-                await this.model.registerProduct(product_name.trim(), parsedPrice, parsedQuantity);
+                await this.model.registerProduct(product_name.trim(), parsedPrice, parsedQuantity, image);
             }
             this.view.showSuccess();
             this.loadProducts();

@@ -3,10 +3,10 @@ import Session from '../config/session.js';
 
 class ProductModel {
     //adds the JWT to write requests so the backend can check the user's role
+    //NOTE: no Content-Type here, the browser sets the multipart boundary for FormData
     authHeaders() {
         const token = Session.token();
         return {
-            'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
         };
     }
@@ -21,11 +21,17 @@ class ProductModel {
         return response.json();
     }
 
-    async registerProduct(product_name, price, quantity) {
+    async registerProduct(product_name, price, quantity, image) {
+        const formData = new FormData();
+        formData.append('product_name', product_name);
+        formData.append('price', price);
+        formData.append('quantity', quantity);
+        if (image) formData.append('image', image);
+
         const response = await fetch(`${API_URL}/products`, {
             method: 'POST',
             headers: this.authHeaders(),
-            body: JSON.stringify({ product_name, price, quantity }),
+            body: formData,
         });
         return this.handleResponse(response);
     }
@@ -43,11 +49,16 @@ class ProductModel {
         return this.handleResponse(response);
     }
 
-    async changeProduct(product_id, productData) {
+    async changeProduct(product_id, productData, image) {
+        const formData = new FormData();
+        Object.entries(productData).forEach(([key, value]) => formData.append(key, value));
+        //only send a file when the admin picked a new one; otherwise the backend keeps the old image
+        if (image) formData.append('image', image);
+
         const response = await fetch(`${API_URL}/products/${product_id}`, {
             method: 'PATCH',
             headers: this.authHeaders(),
-            body: JSON.stringify(productData),
+            body: formData,
         });
         return this.handleResponse(response);
     }

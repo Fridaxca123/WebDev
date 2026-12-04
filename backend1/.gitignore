@@ -7,6 +7,12 @@ node_modules/
 # OS & Editor junk
 .DS_Store
 Thumbs.db
+# Uploaded images (ignore real uploads, keep the folder + default placeholder)
+uploads/*
+!uploads/products/
+uploads/products/*
+!uploads/products/placeholder.jpg
+
 
 # SQLite database file
 database.sqlite
