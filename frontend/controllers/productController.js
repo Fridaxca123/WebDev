@@ -1,13 +1,16 @@
 import Session from '../config/session.js';
 
 class ProductController {
-    constructor(view, model) {
+    constructor(view, model, cartModel = null, loginView = null) {
         this.view = view;
         this.model = model;
+        this.cartModel = cartModel;
+        this.loginView = loginView;
 
         this.view.bindRegisterProduct(this.handleSaveProduct.bind(this));
         this.view.bindDeleteProduct(this.handleDeleteProduct.bind(this));
         this.view.bindChangeProduct(this.handleEditProduct.bind(this));
+        this.view.bindAddToCart(this.handleAddToCart.bind(this));
 
         //login/logout changes the role, so reload the list and the controls
         document.addEventListener('auth:changed', () => this.loadProducts());
@@ -19,6 +22,10 @@ class ProductController {
         return Session.get()?.user?.role === 'admin';
     }
 
+    isClient() {
+        return Session.get()?.user?.role === 'client';
+    }
+
     async loadProducts() {
         const isAdmin = this.isAdmin();
         this.view.showAdminControls(isAdmin);
@@ -28,6 +35,29 @@ class ProductController {
             this.view.renderProducts(products, isAdmin);
         } catch (error) {
             this.view.showError(error.message);
+        }
+    }
+
+    async handleAddToCart(productId) {
+        if (!this.isClient()) {
+            this.view.showNotice('Log in as a client to add products to your bag.', 'error');
+            this.loginView?.openModal();
+            return;
+        }
+
+        try {
+            const cart = await this.cartModel.addItem(productId, 1);
+            //updates the bag badge in the header
+            document.dispatchEvent(new CustomEvent('cart:changed', { detail: cart }));
+            this.view.showNotice('Added to your bag.');
+        } catch (error) {
+            if (error.status === 401) {
+                Session.clear();
+                document.dispatchEvent(new CustomEvent('auth:changed'));
+                this.view.showNotice('Your session expired. Please log in again.', 'error');
+                return;
+            }
+            this.view.showNotice(error.message || 'Could not add this product.', 'error');
         }
     }
 

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Marko+One&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="./app-cart.js"></script>
+</head>
+
+<body>
+    <div id="header"></div>
+
+    <main class="min-h-screen bg-[#FEF3E7]">
+        <div class="max-w-6xl mx-auto px-6 py-12">
+
+            <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
+                <div>
+                    <p class="text-sm font-medium text-[#EB1E1E] uppercase tracking-widest mb-2">
+                        Your bag
+                    </p>
+                    <h1 class="text-4xl font-extrabold text-[#EB1E1E]">
+                        Cart<span class="text-[#EB1E1E]">.</span>
+                    </h1>
+                    <p class="text-[#444444] mt-2">
+                        Review the products you have added.
+                    </p>
+                </div>
+            </header>
+
+            <div id="cart-status" class="cart-status" role="status" aria-live="polite"></div>
+
+            <div class="cart-layout">
+                <section id="cart-items" class="cart-items" aria-label="Cart items"></section>
+                <aside id="cart-summary" class="cart-summary" aria-label="Order summary"></aside>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="footer"></div>
+</body>
+
+</html>

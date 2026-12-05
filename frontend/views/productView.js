@@ -31,7 +31,8 @@ class ProductView {
     //turn the stored relative path into a URL the browser can load
     imageSrc(image_url) {
         if (!image_url) return 'images/products.jpg';
-        return /^https?:\/\//.test(image_url) ? image_url : `${API_URL}${image_url}`;
+        if (/^https?:\/\//.test(image_url)) return image_url;
+        return `${API_URL}/${image_url.replace(/^\/+/, '')}`;
     }
 
     renderProducts(products, isAdmin = false) {
@@ -54,23 +55,26 @@ class ProductView {
 
             const name = this.escapeHtml(product.product_name);
             const image = this.escapeHtml(this.imageSrc(product.image_url));
+            const price = Number(product.price).toFixed(2);
+            const inStock = Number(product.quantity) > 0;
 
-            //only admins get edit/delete controls
-            const actions = isAdmin ? `
-                <div class="product-actions">
+            //admins get edit/delete, clients get add-to-cart
+            let actions = '';
+            if (isAdmin) {
+                actions = `
                     <button class="btn-primary btn-sm btn-edit" data-id="${product.product_id}">Edit</button>
                     <button class="btn-primary btn-sm btn-delete" data-id="${product.product_id}">Delete</button>
-                </div>
-            ` : '';
+                `;
+            } else if (inStock) {
+                actions = `<button class="btn-primary btn-sm btn-add" data-id="${product.product_id}">Add to cart</button>`;
+            }
 
             card.innerHTML = `
-                <img class="product-card-img" src="http://localhost:3000/${product.image_url}" alt="${name}">
+                <img class="product-card-img" src="${image}" alt="${name}">
                 <h3 class="font-bold">${name}</h3>
-                <p>Price: ${product.price}</p>
-                <p>Quantity: ${product.quantity}</p>
-                <p> Image: 
-                ${actions}
-                
+                <p class="product-price">$${price}</p>
+                <p class="product-stock">${inStock ? `${product.quantity} in stock` : 'Out of stock'}</p>
+                <div class="product-actions">${actions}</div>
             `;
             this.list.appendChild(card);
         });
@@ -205,6 +209,32 @@ class ProductView {
                 handler(product);
             }
         });
+    }
+
+    bindAddToCart(handler) {
+        this.list.addEventListener('click', (event) => {
+            const button = event.target.closest('.btn-add');
+            if (!button || button.disabled) return;
+            handler(Number(button.dataset.id));
+        });
+    }
+
+    showNotice(message, type = 'success') {
+        let toast = document.getElementById('shop-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'shop-toast';
+            document.body.appendChild(toast);
+        }
+
+        toast.textContent = message;
+        toast.className = `shop-toast ${type}`;
+        //restart the animation when notices fire back to back
+        void toast.offsetWidth;
+        toast.classList.add('show');
+
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
 
     clearError() {

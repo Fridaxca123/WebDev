@@ -8,6 +8,7 @@ const { exec, all, run } = require('./config/db');
 const userRoutes = require('./routes/userRoutes');
 const productRoutes = require('./routes/productRoutes');
 const chatRoutes = require('./routes/chatBotRoutes');
+const cartRoutes = require('./routes/cartRoutes');
 
 
 //fail fast if the token secret is missing (needed by /user/login)
@@ -25,6 +26,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/user', userRoutes);
 app.use('/products', productRoutes);
 app.use('/chat', chatRoutes);
+app.use('/cart', cartRoutes);
 
 
 app.get('/', (req, res) => {
